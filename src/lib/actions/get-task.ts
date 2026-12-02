@@ -11,7 +11,7 @@ export const getTask = createAction({
   props: {
     taskId: Property.ShortText({
       displayName: 'Task ID',
-      description: 'Map task_id from Create GPT Image task. Query this same ID until completion.',
+      description: 'Map task_id from the create or edit action. Query this same ID until completion.',
       required: false,
     }),
     traceId: Property.ShortText({

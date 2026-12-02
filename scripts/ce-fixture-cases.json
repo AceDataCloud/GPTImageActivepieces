@@ -1,0 +1,503 @@
+{
+  "logoSha256": "b525d3451af82c229d95402f91a20e74bd8b738c75b77c12a2592cb1d02b344f",
+  "cases": [
+    {
+      "name": "submit_once",
+      "action": "edit_image",
+      "input": {
+        "imageUrls": "https://example.test/a.png",
+        "prompt": "Make it blue",
+        "model": "gpt-image-2",
+        "count": 1
+      },
+      "route": "/openai/images/edits",
+      "request": {
+        "image": "https://example.test/a.png",
+        "prompt": "Make it blue",
+        "model": "gpt-image-2",
+        "n": 1,
+        "async": true,
+        "response_format": "url"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "c823e997-ace8-422a-a59a-7480aace2d56"
+        }
+      },
+      "expected": {
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "status": "pending",
+        "success": false
+      },
+      "error": null
+    },
+    {
+      "name": "pending_original",
+      "action": "get_task",
+      "input": {
+        "taskId": "c823e997-ace8-422a-a59a-7480aace2d56"
+      },
+      "route": "/openai/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "c823e997-ace8-422a-a59a-7480aace2d56"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "c823e997-ace8-422a-a59a-7480aace2d56",
+          "trace_id": "fixture-original-trace",
+          "finished_at": null,
+          "response": {}
+        }
+      },
+      "expected": {
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "status": "pending",
+        "success": false,
+        "trace_id": "fixture-original-trace",
+        "media_urls": [],
+        "result": {}
+      },
+      "error": null
+    },
+    {
+      "name": "succeeded_original",
+      "action": "get_task",
+      "input": {
+        "taskId": "c823e997-ace8-422a-a59a-7480aace2d56"
+      },
+      "route": "/openai/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "c823e997-ace8-422a-a59a-7480aace2d56"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "c823e997-ace8-422a-a59a-7480aace2d56",
+          "trace_id": "fixture-original-trace",
+          "finished_at": 1700000000,
+          "response": {
+            "success": true,
+            "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+            "data": [
+              {
+                "url": "https://example.test/edited.png"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "status": "succeeded",
+        "success": true,
+        "trace_id": "fixture-original-trace",
+        "media_urls": [
+          "https://example.test/edited.png"
+        ],
+        "result": {
+          "success": true,
+          "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+          "data": [
+            {
+              "url": "https://example.test/edited.png"
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "multi_reference",
+      "action": "edit_image",
+      "input": {
+        "imageUrls": "[\"https://example.test/a.png\",\"https://example.test/b.jpg\"]",
+        "prompt": "Blend these images",
+        "model": "gpt-image-2.6-flare:official",
+        "count": 2,
+        "quality": "max",
+        "size": "2048x2048",
+        "background": "transparent",
+        "outputFormat": "webp",
+        "markupUrl": "https://example.test/annotation.png",
+        "complexity": "high",
+        "outputCompression": 80
+      },
+      "route": "/openai/images/edits",
+      "request": {
+        "image": [
+          "https://example.test/a.png",
+          "https://example.test/b.jpg"
+        ],
+        "prompt": "Blend these images",
+        "model": "gpt-image-2.6-flare:official",
+        "n": 2,
+        "async": true,
+        "response_format": "url",
+        "quality": "max",
+        "size": "2048x2048",
+        "background": "transparent",
+        "output_format": "webp",
+        "complexity": "high",
+        "markup": "https://example.test/annotation.png",
+        "output_compression": 80
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "c823e997-ace8-422a-a59a-7480aace2d56"
+        }
+      },
+      "expected": {
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "status": "pending",
+        "success": false
+      },
+      "error": null
+    },
+    {
+      "name": "gif_output",
+      "action": "edit_image",
+      "input": {
+        "imageUrls": "https://example.test/a.png",
+        "prompt": "Animate the scene",
+        "model": "gpt-image-2.6-sunburst",
+        "count": 1,
+        "outputFormat": "gif",
+        "frameCount": 9,
+        "frameDurationMs": 200
+      },
+      "route": "/openai/images/edits",
+      "request": {
+        "image": "https://example.test/a.png",
+        "prompt": "Animate the scene",
+        "model": "gpt-image-2.6-sunburst",
+        "n": 1,
+        "async": true,
+        "response_format": "url",
+        "output_format": "gif",
+        "frame_count": 9,
+        "frame_duration_ms": 200
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "c823e997-ace8-422a-a59a-7480aace2d56"
+        }
+      },
+      "expected": {
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "status": "pending",
+        "success": false
+      },
+      "error": null
+    },
+    {
+      "name": "dalle_single",
+      "action": "edit_image",
+      "input": {
+        "imageUrls": "https://example.test/a.png",
+        "prompt": "Make it green",
+        "model": "dall-e-2",
+        "count": 1,
+        "quality": "standard"
+      },
+      "route": "/openai/images/edits",
+      "request": {
+        "image": "https://example.test/a.png",
+        "prompt": "Make it green",
+        "model": "dall-e-2",
+        "n": 1,
+        "async": true,
+        "response_format": "url",
+        "quality": "standard"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "c823e997-ace8-422a-a59a-7480aace2d56"
+        }
+      },
+      "expected": {
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "status": "pending",
+        "success": false
+      },
+      "error": null
+    },
+    {
+      "name": "generation_compat",
+      "action": "generate_image",
+      "input": {
+        "prompt": "A small red kite",
+        "model": "gpt-image-2",
+        "size": "1024x1024",
+        "count": 1
+      },
+      "route": "/openai/images/generations",
+      "request": {
+        "model": "gpt-image-2",
+        "prompt": "A small red kite",
+        "size": "1024x1024",
+        "n": 1,
+        "callback_url": "https://api.acedata.cloud/health"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "c823e997-ace8-422a-a59a-7480aace2d56"
+        }
+      },
+      "expected": {
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "status": "pending",
+        "success": false
+      },
+      "error": null
+    },
+    {
+      "name": "failed_task",
+      "action": "get_task",
+      "input": {
+        "taskId": "8bf89ead-a847-4407-b641-a9ce658f5cb3"
+      },
+      "route": "/openai/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "8bf89ead-a847-4407-b641-a9ce658f5cb3"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "8bf89ead-a847-4407-b641-a9ce658f5cb3",
+          "trace_id": "fixture-failed",
+          "finished_at": 1,
+          "response": {
+            "success": false,
+            "task_id": "8bf89ead-a847-4407-b641-a9ce658f5cb3",
+            "error": {
+              "code": "content_rejected",
+              "message": "private detail"
+            }
+          }
+        }
+      },
+      "expected": {
+        "task_id": "8bf89ead-a847-4407-b641-a9ce658f5cb3",
+        "status": "failed",
+        "success": false,
+        "trace_id": "fixture-failed",
+        "media_urls": [],
+        "result": {
+          "success": false,
+          "task_id": "8bf89ead-a847-4407-b641-a9ce658f5cb3",
+          "error": "Task failed; inspect its task or trace ID."
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "mismatched_task",
+      "action": "get_task",
+      "input": {
+        "taskId": "293231c3-3838-49df-a05e-5880d6365b0d"
+      },
+      "route": "/openai/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "293231c3-3838-49df-a05e-5880d6365b0d"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "c823e997-ace8-422a-a59a-7480aace2d56",
+          "trace_id": "fixture-original-trace",
+          "finished_at": null,
+          "response": {}
+        }
+      },
+      "expected": null,
+      "error": "did not match"
+    },
+    {
+      "name": "bad_url",
+      "action": "edit_image",
+      "input": {
+        "imageUrls": "http://example.test/a.png",
+        "prompt": "Edit",
+        "model": "gpt-image-2",
+        "count": 1
+      },
+      "route": "/openai/images/edits",
+      "request": null,
+      "response": {
+        "status": 200,
+        "body": null
+      },
+      "expected": null,
+      "error": "HTTPS URL"
+    },
+    {
+      "name": "dalle_multiple",
+      "action": "edit_image",
+      "input": {
+        "imageUrls": "[\"https://example.test/a.png\",\"https://example.test/b.png\"]",
+        "prompt": "Edit",
+        "model": "dall-e-2",
+        "count": 1
+      },
+      "route": "/openai/images/edits",
+      "request": null,
+      "response": {
+        "status": 200,
+        "body": null
+      },
+      "expected": null,
+      "error": "one reference image"
+    },
+    {
+      "name": "bad_markup",
+      "action": "edit_image",
+      "input": {
+        "imageUrls": "https://example.test/a.png",
+        "prompt": "Edit",
+        "model": "gpt-image-2",
+        "count": 1,
+        "markupUrl": "https://example.test/annotation.png"
+      },
+      "route": "/openai/images/edits",
+      "request": null,
+      "response": {
+        "status": 200,
+        "body": null
+      },
+      "expected": null,
+      "error": "GPT Image 2.6"
+    },
+    {
+      "name": "gif_annotation_conflict",
+      "action": "edit_image",
+      "input": {
+        "imageUrls": "https://example.test/a.png",
+        "prompt": "Edit",
+        "model": "gpt-image-2.6-flare",
+        "count": 1,
+        "outputFormat": "gif",
+        "markupUrl": "https://example.test/annotation.png"
+      },
+      "route": "/openai/images/edits",
+      "request": null,
+      "response": {
+        "status": 200,
+        "body": null
+      },
+      "expected": null,
+      "error": "cannot be combined"
+    },
+    {
+      "name": "rate_limit_once",
+      "action": "edit_image",
+      "input": {
+        "imageUrls": "https://example.test/a.png",
+        "prompt": "A red frame",
+        "model": "gpt-image-2",
+        "count": 1
+      },
+      "route": "/openai/images/edits",
+      "request": {
+        "image": "https://example.test/a.png",
+        "prompt": "A red frame",
+        "model": "gpt-image-2",
+        "n": 1,
+        "async": true,
+        "response_format": "url"
+      },
+      "response": {
+        "status": 429,
+        "body": {
+          "error": "private detail"
+        }
+      },
+      "expected": null,
+      "error": "HTTP 429"
+    },
+    {
+      "name": "missing_task_id",
+      "action": "edit_image",
+      "input": {
+        "imageUrls": "https://example.test/a.png",
+        "prompt": "A blue frame",
+        "model": "gpt-image-2",
+        "count": 1
+      },
+      "route": "/openai/images/edits",
+      "request": {
+        "image": "https://example.test/a.png",
+        "prompt": "A blue frame",
+        "model": "gpt-image-2",
+        "n": 1,
+        "async": true,
+        "response_format": "url"
+      },
+      "response": {
+        "status": 200,
+        "body": {}
+      },
+      "expected": null,
+      "error": "request history"
+    },
+    {
+      "name": "terminal_mismatch",
+      "action": "get_task",
+      "input": {
+        "taskId": "92955e72-3808-4277-9caa-6e39c6873dd0"
+      },
+      "route": "/openai/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "92955e72-3808-4277-9caa-6e39c6873dd0"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "92955e72-3808-4277-9caa-6e39c6873dd0",
+          "trace_id": "fixture-original",
+          "finished_at": 1,
+          "response": {
+            "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+            "success": true,
+            "data": [
+              {
+                "url": "https://example.test/edited.png"
+              }
+            ]
+          }
+        }
+      },
+      "expected": null,
+      "error": "did not match"
+    },
+    {
+      "name": "invalid_edit_quality",
+      "action": "edit_image",
+      "input": {
+        "imageUrls": "https://example.test/a.png",
+        "prompt": "Edit",
+        "model": "dall-e-3",
+        "count": 1,
+        "quality": "hd"
+      },
+      "route": "/openai/images/edits",
+      "request": null,
+      "response": {
+        "status": 200,
+        "body": null
+      },
+      "expected": null,
+      "error": "not supported"
+    }
+  ]
+}

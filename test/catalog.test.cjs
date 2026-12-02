@@ -59,6 +59,16 @@ test('new service model IDs appear without a Piece release or brand-prefix allow
   } finally { mock.restore(); }
 });
 
+test('GPT Image quality options follow the selected model family', async () => {
+  const mock = mockCatalog([{ body: fixture }, { body: fixture }]);
+  try {
+    const image2 = await generateImage.props.quality.options({ model: 'gpt-image-2:official' }, {});
+    const image26 = await generateImage.props.quality.options({ model: 'gpt-image-2.6-flare' }, {});
+    assert.deepEqual(image2.options.map(option => option.value), ['auto', 'high', 'medium', 'low']);
+    assert.deepEqual(image26.options.map(option => option.value), ['auto', 'high', 'medium', 'low', 'xhigh', 'max']);
+  } finally { mock.restore(); }
+});
+
 test('failed or malformed metadata is explicit and never becomes a one-model fallback or permanent empty cache', async () => {
   const mock = mockCatalog([
     { status: 503, body: { secret: 'DO_NOT_DISPLAY' } },
