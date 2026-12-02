@@ -7,7 +7,7 @@ async function post({
   body,
 }: {
   token: string;
-  path: '/openai/images/generations' | '/openai/tasks';
+  path: '/openai/images/generations' | '/openai/images/edits' | '/openai/tasks';
   body: Record<string, unknown>;
 }): Promise<unknown> {
   const response = await httpClient.sendRequest<unknown>({
@@ -30,6 +30,18 @@ function normalizeTask({ body, taskId, traceId }: { body: unknown; taskId: strin
   }
   const payload = parsePayload('response' in envelope ? envelope.response : body);
   const values = record(payload);
+  const returnedTaskId = stringValue(envelope.id);
+  const resultTaskId = stringValue(values.task_id);
+  if ((taskId && returnedTaskId && !sameTaskId(taskId, returnedTaskId)) ||
+      (resultTaskId && (returnedTaskId || taskId) && !sameTaskId(resultTaskId, returnedTaskId || taskId))) {
+    throw new Error('The response did not match the requested original task.');
+  }
+  const returnedTraceId = stringValue(envelope.trace_id);
+  const resultTraceId = stringValue(values.trace_id);
+  if ((returnedTraceId && resultTraceId && returnedTraceId !== resultTraceId) ||
+      (!taskId && traceId && (returnedTraceId || resultTraceId) && traceId !== (returnedTraceId || resultTraceId))) {
+    throw new Error('The response did not match the requested original trace.');
+  }
   const states = collectStates(payload);
   const failed = states.some((state) => FAILED_STATES.has(state)) || hasFailure(payload) || Boolean(envelope.error);
   const unfinished = 'finished_at' in envelope && envelope.finished_at === null;
@@ -75,6 +87,11 @@ function record(value: unknown): Record<string, unknown> {
 
 function stringValue(value: unknown): string {
   return typeof value === 'string' ? value : '';
+}
+
+function sameTaskId(a: string, b: string): boolean {
+  const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+  return uuid.test(a) && uuid.test(b) ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 
 function collectStates(value: unknown): string[] {

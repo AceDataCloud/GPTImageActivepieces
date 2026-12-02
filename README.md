@@ -1,16 +1,16 @@
 # GPT Image for Activepieces
 
-Create a GPT Image task and retrieve the **same task ID** through Ace Data Cloud. The Piece has two actions: **Create GPT Image task** and **Get GPT Image task**. Submission returns an ID; the image is ready only after the lookup reports `succeeded`.
+Create a GPT Image task and retrieve the **same task ID** through Ace Data Cloud. The Piece provides **Create GPT Image task**, **Edit a GPT Image**, and **Get GPT Image task**. Submission returns an ID; the image is ready only after the lookup reports `succeeded`.
 
-**Distribution:** Install `@acedatacloud/piece-gpt-image` (this source targets `0.1.7`; check npm for the published version) as a custom Piece in your Activepieces instance. A public npm package does not automatically enter the shared Activepieces catalog. [中文指南](README.zh-CN.md)
+**Distribution:** Install `@acedatacloud/piece-gpt-image` (this source targets `0.1.8`; check npm for the published version) as a custom Piece in your Activepieces instance. A public npm package does not automatically enter the shared Activepieces catalog. [中文指南](README.zh-CN.md)
 
 ## Install and connect
 
-In Activepieces 0.92.2+, open **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**. Enter `@acedatacloud/piece-gpt-image` and the published version (this release targets `0.1.7`), then install it. Search for **GPT Image** when adding a flow action. Confirm the GPT Image icon and both actions.
+In Activepieces 0.92.2+, open **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**. Enter `@acedatacloud/piece-gpt-image` and the published version (this release targets `0.1.8`), then install it. Search for **GPT Image** when adding a flow action. Confirm the GPT Image icon and all three actions.
 
 1. Register or sign in at [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). The page prepares your **General Application** card automatically. If the card has no key, select **Create API Key** first.
 2. Use the **General Application** card and confirm your account has **GPT Image** access. A General key can access the services your account is entitled to use; a service-specific key is limited to that service.
-3. Click the copy button beside **API KEY** on the application card, or choose **Manage Keys → Create** to create a separate key named `Activepieces GPT Image`. Set expiry and usage limits as needed. If you restrict **Allowed APIs**, include both `/openai/images/generations` and `/openai/tasks`, then copy the key.
+3. Click the copy button beside **API KEY** on the application card, or choose **Manage Keys → Create** to create a separate key named `Activepieces GPT Image`. Set expiry and usage limits as needed. If you restrict **Allowed APIs**, allow `/openai/images/generations` and `/openai/tasks`; to edit, also allow `/openai/images/edits`. Then copy the key.
 4. Create an Activepieces connection and enter only the API key, without `Bearer `. A `platform-...` management token is not a generation API key. Keep the key in the connection, never in a flow export. Check current [pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) before generation. If the General Application balance is low, click **Top Up** on that card.
 
 ## First flow
@@ -22,17 +22,25 @@ In Activepieces 0.92.2+, open **Platform Admin → Catalogue → Pieces → Inst
 
 The [credential-free quickstart flow](https://raw.githubusercontent.com/AceDataCloud/GPTImageActivepieces/main/examples/gpt-image-quickstart.json) imports with both connections empty and the task-ID mapping intact. Add your own connection before running it. Its creation action has automatic retries disabled.
 
-The validation snapshot contains 24 model IDs and eight quality values; the dropdowns read the current catalog when refreshed. DALL-E 2 quality choices are limited to `standard`; DALL-E 3 to `standard` or `hd`, with image count `1`. An explicit unsupported DALL-E quality is rejected before submission. Other models have their own limits; consult the current API descriptions. Image count is 1–10 and each successful image can incur a charge. `size` accepts `auto` or `WIDTHxHEIGHT`. A task lookup does not create or bill another image.
+The validation snapshot contains 24 model IDs and eight quality values; the dropdowns read the current catalog when refreshed. For generation, DALL-E 2 accepts `standard` and DALL-E 3 accepts `standard` or `hd` with image count `1`. GPT Image 1, 1.5 and 2 accept `auto`, `low`, `medium` or `high`; the 2.5 and 2.6 Flare/Sunburst series additionally accept `xhigh` and `max`. Explicit unsupported choices are rejected before submission. Other models have their own limits; consult the current API descriptions. Image count is 1–10 and each successful image can incur a charge. `size` accepts `auto` or `WIDTHxHEIGHT`. A task lookup does not create or bill another image.
 
-Catalog lookup is anonymous and sends no connection, prompt or API key. If metadata is unavailable, the dropdown shows an explicit error instead of a partial fallback list; refresh it to retry. Existing saved flows continue using their stored model IDs and explicit quality values without a catalog lookup during execution; an unsupported explicit DALL-E quality must be corrected or cleared. The quickstart leaves quality unset so changing its model does not carry a GPT-specific quality value. This Piece implements generation and task lookup; it does not yet expose an image-editing action.
+Catalog lookup is anonymous and sends no connection, prompt or API key. If metadata is unavailable, the dropdown shows an explicit error instead of a partial fallback list; refresh it to retry. Existing saved flows continue using their stored model IDs and explicit quality values without a catalog lookup during execution; an unsupported explicit DALL-E quality must be corrected or cleared. The quickstart leaves quality unset so changing its model does not carry a GPT-specific quality value. Generation and editing read their respective public API catalogs; existing saved selections do not require a catalog request during execution.
 
 Earlier validation in an isolated Activepieces CE 0.92.2 instance accepted the build archive and ran **Get GPT Image task** against an existing completed task. The flow returned `succeeded` and one final image URL. The creation action has not been used to submit a new paid image in this validation.
+
+## Edit a reference image
+
+Import the [credential-free edit example](examples/gpt-image-edit-quickstart.json), select your connection on both steps, and replace the placeholder with your own publicly accessible HTTPS image URL. **Edit a GPT Image** accepts one URL per line or a JSON array of 1–16 URLs; DALL-E 2 accepts one square PNG up to 4 MB. Only use material you are authorized to edit. The Piece sends URLs to the API and does not download the images.
+
+Choose an edit model from the editing catalog and enter the desired change. Optional quality and size are omitted when left empty; an omitted size lets the API use the prompt or first image. The API validates model-specific limits and each request can incur charges. Optional background, output format and input fidelity follow the listed model restrictions. GPT Image 2.6 also supports an HTTPS PNG annotation layer containing transparent pixels, composition complexity and GIF frame controls. The annotation must match the first reference image dimensions, be at most 40 MB and cannot be combined with GIF; each of the two images is limited to 16,777,216 pixels. JPEG/WebP compression is optional.
+
+Submit the edit once, keep **Retry on Failure** off, and map its returned task_id into **Get GPT Image task**. Repeat only that lookup until it finishes. If submission times out before a task ID is returned, inspect request history before submitting again. The current action accepts URLs through JSON; direct file upload and mask-based editing require multipart support and are not exposed by this release.
 
 ## Troubleshoot
 
 | Result | Action |
 | --- | --- |
-| 401 or 403 | Check the API key, GPT Image access, and Allowed APIs for both paths. |
+| 401 or 403 | Check the API key, GPT Image access, and Allowed APIs for the paths used. |
 | 400 | Check the prompt, model, `WIDTHxHEIGHT` size, and image count. |
 | `pending` | Wait and query the same task ID. Do not rerun creation. |
 | 429 | Reduce concurrency and wait; do not automatically retry paid creation. |
@@ -41,7 +49,7 @@ Earlier validation in an isolated Activepieces CE 0.92.2 instance accepted the b
 
 The Piece sends chosen inputs and the API key only to `https://api.acedata.cloud`. It returns final media URLs and removes internal routing fields from task results. [Source](https://github.com/AceDataCloud/GPTImageActivepieces) · [Support](https://github.com/AceDataCloud/GPTImageActivepieces/issues) · dev@acedata.cloud.
 
-Generation and task requests verify HTTPS certificates and stay on `api.acedata.cloud`. Public catalog reads use the fixed `platform.acedata.cloud` API schema endpoint without authentication, verify certificates, and do not follow redirects. Transport failures and HTTP errors are not retried automatically; inspect request history before resubmitting a creation. The Piece does not provide its own proxy setting.
+Generation, editing and task requests verify HTTPS certificates and stay on `api.acedata.cloud`. Public catalog reads use fixed `platform.acedata.cloud` API schema endpoints without authentication, verify certificates, and do not follow redirects. Transport failures and HTTP errors are not retried automatically; inspect request history before resubmitting a creation. The Piece does not provide its own proxy setting.
 
 ## Visual setup references
 

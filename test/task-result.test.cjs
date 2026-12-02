@@ -33,3 +33,12 @@ test('missing or failed tasks cannot appear successful', () => {
   assert.deepEqual(result.media_urls, []);
   assert.equal(JSON.stringify(result).includes('private detail'), false);
 });
+
+test('task and terminal response must match the requested original ID or trace', () => {
+  assert.throws(() => gptImageClient.normalizeTask({taskId:'requested',body:{id:'different',finished_at:null}}),/original task/);
+  assert.throws(() => gptImageClient.normalizeTask({taskId:'requested',body:{id:'requested',finished_at:1,
+    response:{task_id:'different',success:true,data:[{url:'https://example.test/image.png'}]}}}),/original task/);
+  assert.throws(() => gptImageClient.normalizeTask({taskId:'',traceId:'original',body:{id:'task',trace_id:'different',finished_at:null}}),/original trace/);
+  assert.throws(() => gptImageClient.normalizeTask({taskId:'requested',body:{id:'requested',trace_id:'original',finished_at:1,
+    response:{task_id:'requested',trace_id:'different',success:true}}}),/original trace/);
+});

@@ -63,6 +63,9 @@ export const generateImage = createAction({
     if (!Number.isInteger(count) || count < 1 || count > 10) {
       throw new Error('Image count must be a whole number from 1 to 10.');
     }
+    if (model === 'dall-e-3' && count !== 1) {
+      throw new Error('DALL-E 3 supports one image per request.');
+    }
     const response = await gptImageClient.post({
       token: context.auth.secret_text,
       path: '/openai/images/generations',
