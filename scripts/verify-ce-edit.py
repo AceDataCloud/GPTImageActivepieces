@@ -33,6 +33,8 @@ def request(path, *, token=None, body=None, content_type="application/json", tim
             data = json.loads(error.read())
             message = data.get('message') if isinstance(data, dict) else None
             code = data.get('code') if isinstance(data, dict) else None
+            if not message and isinstance(data, dict) and isinstance(data.get('params'), dict):
+                message = data['params'].get('message')
             if isinstance(code, str) and re.fullmatch(r'[A-Za-z0-9_.-]{1,80}', code):
                 detail += f' code={code}'
             if isinstance(message, str) and not re.search(r'token|secret|password|credential|bearer', message, re.I):

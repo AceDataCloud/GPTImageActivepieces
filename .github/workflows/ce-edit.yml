@@ -51,11 +51,13 @@ jobs:
           chmod 644 "$RUNNER_TEMP/ce-fixture/server.key"
           touch "$RUNNER_TEMP/ce-results/fixture-requests.jsonl"
           chmod 666 "$RUNNER_TEMP/ce-results/fixture-requests.jsonl"
+          frontend_url=http://127.0.0.1:39131
+          if [[ "${{ matrix.version }}" == '0.92.2' ]]; then frontend_url=http://127.0.0.1; fi
           docker run -d --name gpt-image-ce-edit -p 127.0.0.1:39131:80 \
             --env-file "$RUNNER_TEMP/ace-ce.env" \
             -e AP_DB_TYPE=PGLITE -e AP_REDIS_TYPE=MEMORY -e AP_PIECES_SYNC_MODE=NONE \
             -e AP_TELEMETRY_ENABLED=false -e AP_EXECUTION_MODE=UNSANDBOXED \
-            -e AP_FRONTEND_URL=http://127.0.0.1:39131 -e NODE_EXTRA_CA_CERTS=/ace-ce-fixture/server.pem \
+            -e AP_FRONTEND_URL="$frontend_url" -e NODE_EXTRA_CA_CERTS=/ace-ce-fixture/server.pem \
             --add-host api.acedata.cloud:127.0.0.1 \
             -v "$RUNNER_TEMP/ce-fixture:/ace-ce-fixture:ro" \
             -v "$RUNNER_TEMP/ce-results/fixture-requests.jsonl:/ace-ce-results/fixture-requests.jsonl" \
