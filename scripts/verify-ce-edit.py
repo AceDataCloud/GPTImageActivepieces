@@ -1,4 +1,4 @@
-"""Install the packed candidate in a disposable, unmodified Activepieces CE container."""
+"""Install the candidate in disposable Activepieces CE with an isolated HTTPS fixture."""
 import base64
 import hashlib
 import os
@@ -235,7 +235,7 @@ def main():
     lines = [json.loads(line) for line in log.read_text().splitlines()]
     assert lines == [{'method': 'POST', 'path': case['route'], 'case': case['name'], 'status': case['response']['status']}
                      for case in config['cases'] if case['request'] is not None], lines
-    result = {'host': 'activepieces/activepieces:0.94.0', 'package': pack['name'], 'version': pack['version'], 'source': mode,
+    result = {'host': 'activepieces/activepieces:' + os.environ.get('CE_HOST_VERSION', '0.94.0'), 'package': pack['name'], 'version': pack['version'], 'source': mode,
               'archive_sha256': hashlib.sha256(archive.read_bytes()).hexdigest(), 'install_http': 201, 'import_http': 200,
               'actions': list(metadata['actions']), 'logo_sha256': config['logoSha256'],
               'retries_disabled': True, 'same_task_mapped': True, 'cases': receipts, 'fixture_requests': lines,
