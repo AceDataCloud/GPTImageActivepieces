@@ -6,6 +6,7 @@ from copy import deepcopy
 from http.client import HTTPException
 import json
 from pathlib import Path
+import re
 import secrets
 import sys
 import time
@@ -27,7 +28,18 @@ def request(path, *, token=None, body=None, content_type="application/json", tim
             payload = response.read()
             return response.status, json.loads(payload) if payload else None
     except HTTPError as error:
-        raise RuntimeError(f"CE returned HTTP {error.code} for {path.split('?')[0]}") from None
+        detail = ''
+        try:
+            data = json.loads(error.read())
+            message = data.get('message') if isinstance(data, dict) else None
+            code = data.get('code') if isinstance(data, dict) else None
+            if isinstance(code, str) and re.fullmatch(r'[A-Za-z0-9_.-]{1,80}', code):
+                detail += f' code={code}'
+            if isinstance(message, str) and not re.search(r'token|secret|password|credential|bearer', message, re.I):
+                detail += ' message=' + message[:300]
+        except (ValueError, TypeError):
+            pass
+        raise RuntimeError(f"CE returned HTTP {error.code} for {path.split('?')[0]}{detail}") from None
 
 
 def wait_for_ce():
