@@ -2,11 +2,11 @@
 
 通过 Ace Data Cloud 创建 GPT Image 任务，并按**同一个任务 ID**查询结果。Piece 提供 **Create GPT Image task**、**Edit a GPT Image** 和 **Get GPT Image task** 三个动作。提交返回 ID 并不代表图片已完成；查询到 `succeeded` 后才可使用成品。[English](README.md)
 
-**分发方式：**在 Activepieces 实例中将 `@acedatacloud/piece-gpt-image`（本源码目标为 `0.1.8`，已发布版本请查看 npm） 作为自定义 Piece 安装。公开 npm 包不会自动进入 Activepieces 共享目录。
+**分发方式：**在 Activepieces 实例中将 `@acedatacloud/piece-gpt-image`（本源码目标为 `0.1.9`，已发布版本请查看 npm） 作为自定义 Piece 安装。公开 npm 包不会自动进入 Activepieces 共享目录。
 
 ## 安装与连接
 
-Activepieces 0.92.2+ 中进入 **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**，填写 `@acedatacloud/piece-gpt-image` 和已发布版本（本次目标为 `0.1.8`）。在流程中搜索 **GPT Image**，核对 GPT Image 图标和三个动作。
+Activepieces 0.92.2+ 中进入 **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**，填写 `@acedatacloud/piece-gpt-image` 和已发布版本（本次目标为 `0.1.9`）。在流程中搜索 **GPT Image**，核对 GPT Image 图标和三个动作。
 
 1. 在 [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) 注册或登录。页面会自动准备好**通用应用**卡片。若卡片尚无 Key，请先选择**创建 API Key**。
 2. 使用**通用应用**卡片，并确认账号具备 **GPT Image** 权限。通用 Key 可访问账号已获授权的服务；专用 Key 仅限对应服务。

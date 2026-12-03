@@ -4,6 +4,8 @@ const expected = require(path.resolve('package.json'));
 const root = path.join(process.argv[2], 'node_modules', expected.name);
 const installed = require(path.join(root, 'package.json'));
 if (installed.name !== expected.name || installed.version !== expected.version) throw new Error('Unexpected installed package.');
+if ('@activepieces/pieces-common' in installed.dependencies) throw new Error('Unused HTTP dependency remains in the published package.');
+
 const piece = Object.values(require(root)).find(value => value && typeof value.getAction === 'function');
 if (!piece) throw new Error('Installed package has no loadable Piece.');
 const names = ['gpt-image-quickstart.json', 'gpt-image-edit-quickstart.json'];

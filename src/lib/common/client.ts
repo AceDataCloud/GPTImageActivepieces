@@ -1,4 +1,3 @@
-import { HttpMethod } from '@activepieces/pieces-common';
 import { httpClient } from '../secure-http';
 
 async function post({
@@ -11,7 +10,7 @@ async function post({
   body: Record<string, unknown>;
 }): Promise<unknown> {
   const response = await httpClient.sendRequest<unknown>({
-    method: HttpMethod.POST,
+    method: 'POST',
     url: `https://api.acedata.cloud${path}`,
     headers: {
       Authorization: `Bearer ${token}`,
@@ -32,33 +31,35 @@ function normalizeTask({ body, taskId, traceId }: { body: unknown; taskId: strin
   const values = record(payload);
   const returnedTaskId = stringValue(envelope.id);
   const resultTaskId = stringValue(values.task_id);
-  if ((taskId && returnedTaskId && !sameTaskId(taskId, returnedTaskId)) ||
+  if ((taskId && (!returnedTaskId || !sameTaskId(taskId, returnedTaskId))) ||
       (resultTaskId && (returnedTaskId || taskId) && !sameTaskId(resultTaskId, returnedTaskId || taskId))) {
     throw new Error('The response did not match the requested original task.');
   }
   const returnedTraceId = stringValue(envelope.trace_id);
   const resultTraceId = stringValue(values.trace_id);
   if ((returnedTraceId && resultTraceId && returnedTraceId !== resultTraceId) ||
-      (!taskId && traceId && (returnedTraceId || resultTraceId) && traceId !== (returnedTraceId || resultTraceId))) {
+      (!taskId && traceId && traceId !== (returnedTraceId || resultTraceId))) {
     throw new Error('The response did not match the requested original trace.');
   }
   const states = collectStates(payload);
-  const failed = states.some((state) => FAILED_STATES.has(state)) || hasFailure(payload) || Boolean(envelope.error);
-  const unfinished = 'finished_at' in envelope && envelope.finished_at === null;
-  const finished =
-    !unfinished &&
-    !failed &&
-    ((states.length > 0 && states.every((state) => COMPLETE_STATES.has(state))) ||
-      Boolean(envelope.finished_at && hasContent(payload)));
+  const envelopeState = stringValue(envelope.status) || stringValue(envelope.state);
+  if (envelopeState) states.push(envelopeState.toLowerCase());
+  const failed = states.some((state) => FAILED_STATES.has(state)) || hasFailure(payload) ||
+    envelope.success === false || Boolean(envelope.error);
+  const hasFinish = envelope.finished_at !== undefined && envelope.finished_at !== null && envelope.finished_at !== '';
+  const completeStates = states.length === 0 || states.every((state) => COMPLETE_STATES.has(state));
+  const media = collectMediaUrls(payload);
+  const finished = hasFinish && !failed && completeStates && media.length > 0;
+  const noFinalMedia = hasFinish && !failed && completeStates && media.length === 0;
   const foundTraceId = stringValue(values.trace_id) || stringValue(envelope.trace_id) || traceId || '';
 
   return {
     task_id: stringValue(envelope.id) || taskId,
-    status: failed ? 'failed' : finished ? 'succeeded' : 'pending',
+    status: failed || noFinalMedia ? 'failed' : finished ? 'succeeded' : 'pending',
     success: finished,
     trace_id: foundTraceId,
-    media_urls: finished ? collectMediaUrls(payload) : [],
-    result: sanitize(payload),
+    media_urls: finished ? media : [],
+    result: finished ? sanitize(payload) : failed ? sanitizeFailure(payload) : {},
   };
 }
 
@@ -141,10 +142,6 @@ function collectMediaUrls(value: unknown): string[] {
   return [...new Set(urls)];
 }
 
-function hasContent(value: unknown): boolean {
-  return Array.isArray(value) ? value.length > 0 : Object.keys(record(value)).length > 0;
-}
-
 function sanitize(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(sanitize);
@@ -157,6 +154,15 @@ function sanitize(value: unknown): unknown {
       .filter(([key]) => !SENSITIVE_KEYS.has(key.toLowerCase()) && !SENSITIVE_KEY_PATTERN.test(key))
       .map(([key, child]) => [key, key === 'error' ? 'Task failed; inspect its task or trace ID.' : sanitize(child)]),
   );
+}
+
+function sanitizeFailure(value: unknown): Record<string, unknown> {
+  const item = record(value);
+  return {
+    ...(item.success === false ? { success: false } : {}),
+    ...(stringValue(item.task_id) ? { task_id: stringValue(item.task_id) } : {}),
+    ...(item.error ? { error: 'Task failed; inspect its task or trace ID.' } : {}),
+  };
 }
 
 export const gptImageClient = { post, normalizeTask, taskIdFromSubmission };
