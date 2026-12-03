@@ -2,11 +2,11 @@
 
 Create a GPT Image task and retrieve the **same task ID** through Ace Data Cloud. The Piece provides **Create GPT Image task**, **Edit a GPT Image**, and **Get GPT Image task**. Submission returns an ID; the image is ready only after the lookup reports `succeeded`.
 
-**Distribution:** Install `@acedatacloud/piece-gpt-image` (this source targets `0.1.8`; check npm for the published version) as a custom Piece in your Activepieces instance. A public npm package does not automatically enter the shared Activepieces catalog. [中文指南](README.zh-CN.md)
+**Distribution:** Install `@acedatacloud/piece-gpt-image` (this source targets `0.1.9`; check npm for the published version) as a custom Piece in your Activepieces instance. A public npm package does not automatically enter the shared Activepieces catalog. [中文指南](README.zh-CN.md)
 
 ## Install and connect
 
-In Activepieces 0.92.2+, open **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**. Enter `@acedatacloud/piece-gpt-image` and the published version (this release targets `0.1.8`), then install it. Search for **GPT Image** when adding a flow action. Confirm the GPT Image icon and all three actions.
+In Activepieces 0.92.2+, open **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**. Enter `@acedatacloud/piece-gpt-image` and the published version (this release targets `0.1.9`), then install it. Search for **GPT Image** when adding a flow action. Confirm the GPT Image icon and all three actions.
 
 1. Register or sign in at [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). The page prepares your **General Application** card automatically. If the card has no key, select **Create API Key** first.
 2. Use the **General Application** card and confirm your account has **GPT Image** access. A General key can access the services your account is entitled to use; a service-specific key is limited to that service.

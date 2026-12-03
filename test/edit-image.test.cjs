@@ -124,7 +124,7 @@ test('both credential-free examples keep their original task mapping and disable
     const flow=require('../examples/'+name);
     const first=flow.flows[0].trigger.nextAction, second=first.nextAction;
     assert.equal(first.settings.input.auth,''); assert.equal(second.settings.input.auth,'');
-    assert.equal(first.settings.pieceVersion,'0.1.8'); assert.equal(second.settings.pieceVersion,'0.1.8');
+    assert.equal(first.settings.pieceVersion,'0.1.9'); assert.equal(second.settings.pieceVersion,'0.1.9');
     assert.equal(first.settings.errorHandlingOptions.retryOnFailure.value,false);
     assert.equal(second.settings.input.taskId,"{{step_1['output']['task_id']}}");
   }

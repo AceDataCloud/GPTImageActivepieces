@@ -49,7 +49,15 @@
           "id": "c823e997-ace8-422a-a59a-7480aace2d56",
           "trace_id": "fixture-original-trace",
           "finished_at": null,
-          "response": {}
+          "response": {
+            "success": true,
+            "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+            "data": [
+              {
+                "url": "https://example.test/preview.png"
+              }
+            ]
+          }
         }
       },
       "expected": {
@@ -107,6 +115,73 @@
             }
           ]
         }
+      },
+      "error": null
+    },
+    {
+      "name": "missing_finish_time",
+      "action": "get_task",
+      "input": {
+        "taskId": "fixture-no-finish"
+      },
+      "route": "/openai/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "fixture-no-finish"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "fixture-no-finish",
+          "response": {
+            "status": "succeeded",
+            "data": [
+              {
+                "url": "https://example.test/preview.png"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "task_id": "fixture-no-finish",
+        "status": "pending",
+        "success": false,
+        "trace_id": "",
+        "media_urls": [],
+        "result": {}
+      },
+      "error": null
+    },
+    {
+      "name": "finished_without_media",
+      "action": "get_task",
+      "input": {
+        "taskId": "fixture-no-media"
+      },
+      "route": "/openai/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "fixture-no-media"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "fixture-no-media",
+          "finished_at": 1,
+          "response": {
+            "success": true,
+            "data": []
+          }
+        }
+      },
+      "expected": {
+        "task_id": "fixture-no-media",
+        "status": "failed",
+        "success": false,
+        "trace_id": "",
+        "media_urls": [],
+        "result": {}
       },
       "error": null
     },
