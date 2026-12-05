@@ -318,7 +318,7 @@
         "prompt": "A small red kite",
         "size": "1024x1024",
         "n": 1,
-        "callback_url": "https://api.acedata.cloud/health"
+        "async": true
       },
       "response": {
         "status": 200,
@@ -573,6 +573,60 @@
       },
       "expected": null,
       "error": "not supported"
+    },
+    {
+      "name": "generation_output_options",
+      "action": "generate_image",
+      "input": {
+        "prompt": "A small red kite",
+        "model": "gpt-image-2",
+        "size": "1024x1024",
+        "count": 1,
+        "background": "transparent",
+        "outputFormat": "webp",
+        "outputCompression": 0
+      },
+      "route": "/openai/images/generations",
+      "request": {
+        "model": "gpt-image-2",
+        "prompt": "A small red kite",
+        "size": "1024x1024",
+        "n": 1,
+        "async": true,
+        "background": "transparent",
+        "output_format": "webp",
+        "output_compression": 0
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "c823e997-ace8-422a-a59a-7480aace2d56"
+        }
+      },
+      "expected": {
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "status": "pending",
+        "success": false
+      },
+      "error": null
+    },
+    {
+      "name": "generation_reject_transparent_jpeg",
+      "action": "generate_image",
+      "input": {
+        "prompt": "A small red kite",
+        "model": "gpt-image-2",
+        "size": "1024x1024",
+        "count": 1,
+        "background": "transparent",
+        "outputFormat": "jpeg",
+        "outputCompression": 0
+      },
+      "route": "/openai/images/generations",
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "Transparent backgrounds require PNG or WebP"
     }
   ]
 }

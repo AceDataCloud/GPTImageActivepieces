@@ -2,11 +2,11 @@
 
 通过 Ace Data Cloud 创建 GPT Image 任务，并按**同一个任务 ID**查询结果。Piece 提供 **Create GPT Image task**、**Edit a GPT Image** 和 **Get GPT Image task** 三个动作。提交返回 ID 并不代表图片已完成；查询到 `succeeded` 后才可使用成品。[English](README.md)
 
-**分发方式：**在 Activepieces 实例中将 `@acedatacloud/piece-gpt-image`（本源码目标为 `0.1.9`，已发布版本请查看 npm） 作为自定义 Piece 安装。公开 npm 包不会自动进入 Activepieces 共享目录。
+**分发方式：**在 Activepieces 实例中将 `@acedatacloud/piece-gpt-image`（本源码目标为 `0.1.10`，已发布版本请查看 npm） 作为自定义 Piece 安装。公开 npm 包不会自动进入 Activepieces 共享目录。
 
 ## 安装与连接
 
-Activepieces 0.92.2+ 中进入 **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**，填写 `@acedatacloud/piece-gpt-image` 和已发布版本（本次目标为 `0.1.9`）。在流程中搜索 **GPT Image**，核对 GPT Image 图标和三个动作。
+Activepieces 0.92.2+ 中进入 **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**，填写 `@acedatacloud/piece-gpt-image` 和已发布版本（本次目标为 `0.1.10`）。在流程中搜索 **GPT Image**，核对 GPT Image 图标和三个动作。
 
 1. 在 [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) 注册或登录。页面会自动准备好**通用应用**卡片。若卡片尚无 Key，请先选择**创建 API Key**。
 2. 使用**通用应用**卡片，并确认账号具备 **GPT Image** 权限。通用 Key 可访问账号已获授权的服务；专用 Key 仅限对应服务。
@@ -16,7 +16,7 @@ Activepieces 0.92.2+ 中进入 **Platform Admin → Catalogue → Pieces → Ins
 ## 首次流程
 
 1. 添加 **Create GPT Image task**。**Model** 与 **Quality** 下拉框读取当前公开图片生成接口目录，选择精确型号及其支持的参数，目录包含兼容别名。模型、尺寸和数量默认值仍为 `gpt-image-2`、`1024x1024` 和 `1`。质量为可选项且不预填；留空时请求不发送 quality 字段，由 API 使用所选模型的默认值。
-2. **只运行一次**创建动作，保存输出的 `task_id`。动作使用 `callback_url` 异步提交，不设置 HTTP 重试。若超时或返回 5xx，先查[请求历史](https://platform.acedata.cloud/console/usages?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)再考虑重提，任务可能已被接收。
+2. **只运行一次**创建动作，保存输出的 `task_id`。动作使用 `async: true` 异步提交，不设置 HTTP 重试。若超时或返回 5xx，先查[请求历史](https://platform.acedata.cloud/console/usages?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)再考虑重提，任务可能已被接收。
 3. 添加 **Get GPT Image task**，把 **Task ID** 映射为创建动作的输出。只查询同一个 ID，直至 `status=succeeded` 或 `failed`。pending 时不会把预览当作最终媒体。
 4. 仅当 `success=true` 时打开 `media_urls`。若原始请求自带自定义 Trace ID 且丢失任务 ID，也可按 Trace ID 查询；本 Piece 的创建动作不设置自定义 Trace ID。
 
@@ -27,6 +27,8 @@ Activepieces 0.92.2+ 中进入 **Platform Admin → Catalogue → Pieces → Ins
 目录读取不携带连接、提示词或 API Key。元数据不可用时，下拉框明确显示错误，不返回缩水的备用列表；刷新字段可重试。已有保存流程继续使用其保存的模型 ID 和明确指定的质量，执行时无需查询目录；不合法的 DALL-E 质量需改为支持值或清空。首跑模板不预填质量，避免切换型号时带入 GPT 专用的质量值。生成和编辑分别读取各自公开 API 目录；保存的模型选择执行时不依赖目录请求。
 
 此前隔离的 Activepieces CE 0.92.2 验证已接受构建归档，并通过 **Get GPT Image task** 查询一条既有完成任务；流程返回 `succeeded` 和 1 个最终图片 URL。本轮未通过创建动作提交新的付费图片任务。
+
+生成动作可以为 GPT Image 模型指定背景、输出格式和压缩率。透明背景用 PNG 或 WebP，压缩率需先选 JPEG 或 WebP。GPT Image 2.6 Flare 和 Sunburst 可选择 GIF。
 
 ## 编辑参考图
 
