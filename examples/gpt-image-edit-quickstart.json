@@ -37,7 +37,7 @@
             "pieceName": "@acedatacloud/piece-gpt-image",
             "actionName": "edit_image",
             "sampleData": {},
-            "pieceVersion": "0.1.9",
+            "pieceVersion": "0.1.10",
             "propertySettings": {
               "imageUrls": {
                 "type": "MANUAL"
@@ -75,7 +75,7 @@
               "pieceName": "@acedatacloud/piece-gpt-image",
               "actionName": "get_task",
               "sampleData": {},
-              "pieceVersion": "0.1.9",
+              "pieceVersion": "0.1.10",
               "propertySettings": {
                 "taskId": {
                   "type": "MANUAL"

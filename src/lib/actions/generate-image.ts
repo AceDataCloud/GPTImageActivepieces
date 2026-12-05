@@ -44,9 +44,27 @@ export const generateImage = createAction({
       required: true,
       defaultValue: 1,
     }),
+    background: Property.StaticDropdown({
+      displayName: 'Background',
+      description: 'Optional for GPT Image. Transparency requires PNG or WebP.',
+      required: false,
+      options: { options: ['auto', 'opaque', 'transparent'].map((value) => ({ label: value, value })) },
+    }),
+    outputFormat: Property.StaticDropdown({
+      displayName: 'Output format',
+      description: 'Optional for GPT Image. GIF is available for GPT Image 2.6 Flare and Sunburst.',
+      required: false,
+      options: { options: ['png', 'jpeg', 'webp', 'gif'].map((value) => ({ label: value, value })) },
+    }),
+    outputCompression: Property.Number({
+      displayName: 'Output compression',
+      description: 'Optional whole number from 0 to 100. Choose JPEG or WebP first.',
+      required: false,
+    }),
   },
   async run(context) {
-    const { prompt, model, quality, size, count } = context.propsValue;
+    const { prompt, model, quality, size, count, background, outputFormat } = context.propsValue;
+    const compression = context.propsValue.outputCompression;
     if (!prompt.trim()) {
       throw new Error('An image description is required.');
     }
@@ -66,6 +84,27 @@ export const generateImage = createAction({
     if (model === 'dall-e-3' && count !== 1) {
       throw new Error('DALL-E 3 supports one image per request.');
     }
+    if (background && !['auto', 'opaque', 'transparent'].includes(background)) {
+      throw new Error('Choose a supported background.');
+    }
+    if (outputFormat && !['png', 'jpeg', 'webp', 'gif'].includes(outputFormat)) {
+      throw new Error('Choose a supported output format.');
+    }
+    if ((background || outputFormat || compression != null) && !model.startsWith('gpt-image-')) {
+      throw new Error('Background, output format, and compression are available for GPT Image models.');
+    }
+    if (outputFormat === 'gif' && !/^gpt-image-2\.6-(flare|sunburst)(?::(?:reverse|official))?$/.test(model)) {
+      throw new Error('GIF is available for GPT Image 2.6 Flare and Sunburst.');
+    }
+    if (background === 'transparent' && outputFormat && !['png', 'webp'].includes(outputFormat)) {
+      throw new Error('Transparent backgrounds require PNG or WebP.');
+    }
+    if (compression != null && (!Number.isInteger(compression) || compression < 0 || compression > 100)) {
+      throw new Error('Output compression must be a whole number from 0 to 100.');
+    }
+    if (compression != null && !['jpeg', 'webp'].includes(outputFormat ?? '')) {
+      throw new Error('Output compression requires JPEG or WebP.');
+    }
     const response = await gptImageClient.post({
       token: context.auth.secret_text,
       path: '/openai/images/generations',
@@ -75,7 +114,10 @@ export const generateImage = createAction({
         ...(explicitQuality ? { quality: explicitQuality } : {}),
         size,
         n: count,
-        callback_url: 'https://api.acedata.cloud/health',
+        ...(background ? { background } : {}),
+        ...(outputFormat ? { output_format: outputFormat } : {}),
+        ...(compression != null ? { output_compression: compression } : {}),
+        async: true,
       },
     });
     const taskId = gptImageClient.taskIdFromSubmission(response);

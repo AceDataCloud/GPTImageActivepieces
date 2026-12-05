@@ -120,11 +120,12 @@ test('an ambiguous or rate-limited edit is never retried', async (t) => {
 test('both credential-free examples keep their original task mapping and disable retry', () => {
   const piece=require('..').gptImage;
   assert(piece.getAction('generate_image') && piece.getAction('edit_image') && piece.getAction('get_task'));
+  const { version } = require('../package.json');
   for (const name of ['gpt-image-quickstart.json','gpt-image-edit-quickstart.json']) {
     const flow=require('../examples/'+name);
     const first=flow.flows[0].trigger.nextAction, second=first.nextAction;
     assert.equal(first.settings.input.auth,''); assert.equal(second.settings.input.auth,'');
-    assert.equal(first.settings.pieceVersion,'0.1.9'); assert.equal(second.settings.pieceVersion,'0.1.9');
+    assert.equal(first.settings.pieceVersion,version); assert.equal(second.settings.pieceVersion,version);
     assert.equal(first.settings.errorHandlingOptions.retryOnFailure.value,false);
     assert.equal(second.settings.input.taskId,"{{step_1['output']['task_id']}}");
   }
