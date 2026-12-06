@@ -37,7 +37,7 @@
             "pieceName": "@acedatacloud/piece-gpt-image",
             "actionName": "generate_image",
             "sampleData": {},
-            "pieceVersion": "0.1.10",
+            "pieceVersion": "0.1.11",
             "propertySettings": {
               "prompt": {
                 "type": "MANUAL"
@@ -75,7 +75,7 @@
               "pieceName": "@acedatacloud/piece-gpt-image",
               "actionName": "get_task",
               "sampleData": {},
-              "pieceVersion": "0.1.10",
+              "pieceVersion": "0.1.11",
               "propertySettings": {
                 "taskId": {
                   "type": "MANUAL"
@@ -107,7 +107,7 @@
             }
           },
           "pieceName": "@activepieces/piece-manual-trigger",
-          "pieceVersion": "0.0.8",
+          "pieceVersion": "0.1.11",
           "triggerName": "manual_trigger",
           "input": {}
         },
