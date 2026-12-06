@@ -4,7 +4,7 @@
 
 Create a GPT Image task and retrieve the **same task ID** through Ace Data Cloud. The Piece has two actions: **Create GPT Image task** and **Get GPT Image task**. Submission returns an ID; the image is ready only after the lookup reports `succeeded`.
 
-**Distribution:** Install `@acedatacloud/piece-gpt-image` (this source targets `0.1.7`; check npm for the published version) as a custom Piece in your Activepieces instance. A public npm package does not automatically enter the shared Activepieces catalog. [中文指南](../README.zh-CN.md)
+**Distribution:** Install `@acedatacloud/piece-gpt-image` (this source targets `0.1.11`; check npm for the published version) as a custom Piece in your Activepieces instance. A public npm package does not automatically enter the shared Activepieces catalog. [中文指南](../README.zh-CN.md)
 
 ## Install and connect
 
